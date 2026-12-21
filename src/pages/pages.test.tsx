@@ -50,8 +50,8 @@ describe.each(PAGES)("%s", (_route, renderPage) => {
     it("only links to pages and sections that exist", () => {
         const { container } = render(renderPage());
         const own = new Set([...container.querySelectorAll("[id]")].map((el) => el.id));
-        const hrefs = [...container.querySelectorAll("a[href]")].map(
-            (a) => a.getAttribute("href")!,
+        const hrefs = [...container.querySelectorAll("a[href]")].map((a) =>
+            a.getAttribute("href")!,
         );
 
         for (const href of new Set(hrefs)) {

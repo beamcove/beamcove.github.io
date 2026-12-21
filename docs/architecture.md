@@ -278,7 +278,7 @@ a next step otherwise.
   ([tsconfig.app.json](../tsconfig.app.json)). No `baseUrl` — `paths` resolves
   relative to the tsconfig (TS 6 deprecates `baseUrl`).
 - `@/*` aliases `src/*`. The alias is defined once in `tsconfig.app.json`;
-  `vite-tsconfig-paths` makes Vite and Vitest honor it.
+  Vite's `resolve.tsconfigPaths` makes Vite and Vitest honor it.
 - Named exports everywhere.
 - React named imports (`import { useState } from "react"`); there is no
   `esModuleInterop`, so `import React from "react"` will not type-check.

@@ -3,7 +3,6 @@ import { resolve } from "node:path";
 
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
-import tsconfigPaths from "vite-tsconfig-paths";
 
 import { PREACT_ALIAS } from "./preact-alias.ts";
 import { SITE } from "./src/content/identity.ts";
@@ -104,8 +103,9 @@ function fastHead(): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
-    plugins: [react(), tsconfigPaths(), siteCopy(), fastHead()],
-    resolve: { alias: PREACT_ALIAS },
+    plugins: [react(), siteCopy(), fastHead()],
+    // `tsconfigPaths` resolves the `@/*` alias from tsconfig.app.json
+    resolve: { alias: PREACT_ALIAS, tsconfigPaths: true },
     // the field worker (glyph/field-worker.ts) is a module worker, split like the pages
     worker: { format: "es" },
     // No SPA fallback in dev: unknown paths 404 like they will on Pages.
@@ -119,7 +119,7 @@ export default defineConfig(({ mode }) => ({
         sourcemap: "hidden",
         // modern browsers preload modules natively; the polyfill would be one more request
         modulePreload: { polyfill: false },
-        rollupOptions: {
+        rolldownOptions: {
             input: {
                 home: resolve(import.meta.dirname, "index.html"),
                 "not-found": resolve(import.meta.dirname, "404.html"),
@@ -131,16 +131,19 @@ export default defineConfig(({ mode }) => ({
                 ),
             },
             output: {
-                // merge tiny shared chunks: fewer requests, each a round trip on a slow phone
-                experimentalMinChunkSize: 12_000,
                 // three layers: Preact (changes rarely, so it stays cached across deploys), the
-                // shared site code, and each page's own small chunk
-                manualChunks: (id) =>
-                    /node_modules\/preact\//.test(id)
-                        ? "preact"
-                        : /\/src\/(app|design-system|content)\/|node_modules\/lucide\//.test(id)
-                          ? "site"
-                          : undefined,
+                // shared site code, and each page's own small chunk. A module two pages share
+                // outside the first two would get a tiny chunk of its own (one more round trip on a
+                // slow phone), so it belongs in one of these groups.
+                codeSplitting: {
+                    groups: [
+                        { name: "preact", test: /node_modules[\\/]preact[\\/]/ },
+                        {
+                            name: "site",
+                            test: /[\\/]src[\\/](app|design-system|content)[\\/]|node_modules[\\/]lucide[\\/]/,
+                        },
+                    ],
+                },
             },
         },
     },

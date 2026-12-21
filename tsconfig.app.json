@@ -61,7 +61,7 @@
 
         // Path aliases. `@/*` maps to `src/*`, so any module is reachable as
         // `@/<module>/...` regardless of the importing file's depth.
-        // `vite-tsconfig-paths` reads this single source of truth, so Vite, Vitest,
+        // Vite's `resolve.tsconfigPaths` reads this single source of truth, so Vite, Vitest,
         // and `tsc` all resolve it identically with no per-tool duplication.
         // (No `baseUrl` — deprecated in TS 6; `paths` entries resolve relative
         // to this tsconfig file on their own since TS 5.0.)

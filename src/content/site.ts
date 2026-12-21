@@ -27,8 +27,7 @@ export const DEBUG = import.meta.env.MODE !== "production";
 export const DEBUG_ROUTES = { design: "/design/" } as const;
 
 type Route =
-    | (typeof ROUTES)[keyof typeof ROUTES]
-    | (typeof DEBUG_ROUTES)[keyof typeof DEBUG_ROUTES];
+    (typeof ROUTES)[keyof typeof ROUTES] | (typeof DEBUG_ROUTES)[keyof typeof DEBUG_ROUTES];
 
 export const NAV: { href: Route; label: string }[] = [
     { href: ROUTES.projects, label: "Projects" },
